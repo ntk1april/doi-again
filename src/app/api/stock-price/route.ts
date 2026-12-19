@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getWebullSnapshot } from "@/lib/utils/stockPrice";
+import { getStockQuoteSnapshot } from "@/lib/utils/stockPrice";
 
 /**
  * GET /api/stock-price?symbol=AAPL
@@ -16,7 +16,7 @@ export async function GET(request: NextRequest) {
   }
 
   try {
-    const data = await getWebullSnapshot(symbol, 30);
+    const data = await getStockQuoteSnapshot(symbol, 30);
 
     if (!data) {
       throw new Error("Failed to fetch stock price");
@@ -70,16 +70,16 @@ export async function GET(request: NextRequest) {
       success: true,
       data: {
         symbol: symbol.toUpperCase(),
-        price: parseFloat(data.price) || 0,
-        change: parseFloat(data.change) || 0,
-        changePercent: parseFloat(data.change_ratio) * 100 || 0,
-        high: parseFloat(data.high) || 0,
-        low: parseFloat(data.low) || 0,
-        open: parseFloat(data.open) || 0,
-        previousClose: parseFloat(data.pre_close) || 0,
+        price: data.c,
+        change: data.d,
+        changePercent: data.dp,
+        high: data.h,
+        low: data.l,
+        open: data.o,
+        previousClose: data.pc,
         isMarketOpen,
-        marketStatus: data.market_status || data.status || marketStatus,
-        timestamp: data.quote_time ? data.quote_time / 1000 : Date.now() / 1000,
+        marketStatus,
+        timestamp: data.t,
       },
     });
   } catch (error) {
